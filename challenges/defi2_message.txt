@@ -1,0 +1,5 @@
+Message intercepté :
+
+FWI{fdhvdu_vkliw_3}
+
+Le format du flag est CTF{...}

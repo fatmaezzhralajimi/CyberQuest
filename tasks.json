@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compiler CyberQuest",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-Wall", "-Wextra", "-std=c99", "-g", "main.c", "-o", "cyberquest"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
