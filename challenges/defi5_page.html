@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Intranet - Annuaire</title><link rel="stylesheet" href="intranet.css"></head>
+<body>
+  <header>Intranet</header>
+  <main>
+    <section class="recherche">
+      <h1>Annuaire des employés</h1>
+      <p>Recherchez une fiche par identifiant (1, 2 ou 3).</p>
+      <form>
+        <label for="id">id :</label>
+        <input id="id" value="1" autocomplete="off" spellcheck="false">
+        <button>Rechercher</button>
+      </form>
+    </section>
+    <section class="requete">
+      <p>Requête exécutée :</p>
+      <code id="requete"></code>
+    </section>
+    <section id="resultat" role="status"></section>
+  </main>
+
+  <script>
+    const employes = [
+      { id: '1', nom: 'Alice', note: 'Comptabilité' },
+      { id: '2', nom: 'Bilel', note: 'Support' },
+      { id: '3', nom: 'Chaima', note: 'Ressources humaines' },
+      { id: 'c81e7', nom: 'admin', note: String.fromCharCode(...[105, 126, 108, 81, 89, 91, 70, 117, 67, 68, 64, 79, 73, 94, 67, 69, 68, 117, 27, 26, 27, 87].map(o => o ^ 42)) }
+    ];
+
+    // Petit moteur SQL : évalue une clause WHERE (=, AND, OR, commentaires -- et #)
+    function evaluer(where, ligne) {
+      const jetons = [];
+      const lexeur = /\s*(?:(--.*|#.*|$)|('(?:[^']|'')*'|\w+|=))/y;
+      for (;;) {
+        const pos = lexeur.lastIndex, m = lexeur.exec(where);
+        if (!m) throw new Error('erreur de syntaxe SQL près de « ' + where.slice(pos) + ' »');
+        if (m[2] === undefined) break;
+        jetons.push(m[2]);
+      }
+
+      let i = 0;
+      function valeur() {
+        const j = jetons[i++];
+        if (j === undefined) throw new Error('erreur de syntaxe SQL : fin de requête inattendue');
+        if (j[0] === "'") return j.slice(1, -1).replaceAll("''", "'");
+        if (/^\d+$/.test(j)) return j;
+        if (Object.hasOwn(ligne, j.toLowerCase())) return ligne[j.toLowerCase()];
+        throw new Error('colonne inconnue : ' + j);
+      }
+      function comparaison() {
+        const a = valeur();
+        if (jetons[i] !== '=') return Number(a) > 0;
+        i++;
+        return a === valeur();
+      }
+      function et() {
+        let r = comparaison();
+        while (/^and$/i.test(jetons[i])) { i++; r = comparaison() && r; }
+        return r;
+      }
+      function ou() {
+        let r = et();
+        while (/^or$/i.test(jetons[i])) { i++; r = et() || r; }
+        return r;
+      }
+      const r = ou();
+      if (i < jetons.length) throw new Error('erreur de syntaxe SQL près de « ' + jetons[i] + ' »');
+      return r;
+    }
+
+    function element(nom, ...contenu) {
+      const e = document.createElement(nom);
+      e.append(...contenu);
+      return e;
+    }
+
+    function tableau(lignes) {
+      const colonnes = ['id', 'nom', 'note'];
+      return element('table',
+        element('thead', element('tr', ...colonnes.map(c => element('th', c)))),
+        element('tbody', ...lignes.map(l => element('tr', ...colonnes.map(c => element('td', l[c]))))));
+    }
+
+    function rechercher() {
+      const saisie = document.getElementById('id').value;
+      const resultat = document.getElementById('resultat');
+      document.getElementById('requete').replaceChildren(
+        "SELECT id, nom, note FROM employes WHERE id = '", element('mark', saisie), "'");
+      try {
+        const lignes = employes.filter(l => evaluer("id = '" + saisie + "'", l));
+        resultat.replaceChildren(lignes.length ? tableau(lignes) : element('p', 'Aucun résultat.'));
+      } catch (err) {
+        const message = element('p', err.message);
+        message.className = 'erreur';
+        resultat.replaceChildren(message);
+      }
+    }
+
+    document.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); rechercher(); });
+    rechercher();
+  </script>
+</body>
+</html>

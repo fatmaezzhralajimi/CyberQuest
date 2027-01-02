@@ -1,0 +1,103 @@
+/* Habillage commun des pages « intranet » (défis 1 et 5) */
+:root {
+  --encre: #10231d;
+  --vert: #0d5c46;
+  --vert-sombre: #07382b;
+  --vert-pale: #cfe3d9;
+  --fond: #edf3ef;
+  --jaune: #ffc61a;
+  --erreur: #9c1f0e;
+  --marge: max(1.25rem, (100% - 60rem) / 2);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fond);
+  color: var(--encre);
+  font: 1.125rem/1.5 Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  caret-color: var(--vert);
+}
+
+::selection { background: var(--jaune); color: var(--encre); }
+:focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; }
+
+header {
+  padding: 1rem var(--marge);
+  background: var(--vert-sombre);
+  color: #fff;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- Défi 1 : page en chantier ---------- */
+
+.chantier { background: var(--vert); color: #fff; }
+.chantier main { padding: clamp(2.5rem, 9vh, 6rem) var(--marge) 3rem; }
+
+.chantier h1 { max-width: 14ch; }
+
+.chantier main p {
+  position: relative;
+  width: fit-content;
+  margin: 2rem 0 -1.75rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--jaune);
+  color: var(--encre);
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  font-weight: 600;
+}
+
+/* Le plan des blocs qui restent à construire */
+.plan { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+.plan i { min-height: 7.5rem; border: 2px dashed #7fb5a2; border-radius: 0.5rem; }
+.plan i:first-child { grid-row: span 2; }
+
+/* ---------- Défi 5 : annuaire ---------- */
+
+.recherche { padding: clamp(2rem, 7vh, 4.5rem) var(--marge) 2.5rem; background: var(--vert); color: #fff; }
+.recherche p { margin: 0 0 1.75rem; }
+
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+label { font-weight: 600; }
+
+input, button { min-height: 3.25rem; border: 0; border-radius: 0.5rem; font: inherit; }
+input { flex: 1 1 16rem; min-width: 0; padding: 0 1rem; background: #fff; color: var(--encre); }
+button { padding: 0 1.5rem; background: var(--jaune); color: var(--encre); font-weight: 600; cursor: pointer; }
+button:hover { background: #ffd75e; }
+button:active { background: #e6ae00; }
+
+.requete { padding: 1.25rem var(--marge); background: var(--vert-sombre); color: var(--vert-pale); }
+.requete p { margin: 0 0 0.25rem; }
+.requete code { font: 1rem/1.7 Consolas, Menlo, monospace; color: #fff; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* La saisie du visiteur, surlignée dans la requête */
+mark {
+  padding: 0.15em 0;
+  background: linear-gradient(var(--jaune), var(--jaune)) no-repeat 0 / 100% 100%;
+  color: var(--encre);
+  animation: surligner 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes surligner { from { background-size: 0 100%; color: #fff; } }
+@media (prefers-reduced-motion: reduce) { mark { animation: none; } }
+
+#resultat { padding: 2rem var(--marge) 3rem; }
+#resultat p { margin: 0; font-size: 1.25rem; }
+#resultat .erreur { color: var(--erreur); font-weight: 600; overflow-wrap: anywhere; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.75rem 1rem 0.75rem 0; text-align: left; overflow-wrap: break-word; }
+th { border-bottom: 2px solid var(--vert); color: var(--vert); font-weight: 600; }
+td { border-bottom: 1px solid var(--vert-pale); }
+@media (max-width: 30rem) { table { font-size: 1rem; } }

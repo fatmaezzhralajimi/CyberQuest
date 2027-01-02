@@ -1,0 +1,294 @@
+/*
+ * CyberQuest : des tuiles de couleur, comme un jeu de questions en classe.
+ * La couleur veut dire une seule chose : la catégorie du défi. Tout le reste est encre, blanc et gris bleuté.
+ * Pensé pour un projecteur : tout est en rem, et la taille de base suit celle de l'écran.
+ */
+:root {
+  --encre: #141a2e;
+  --encre-douce: #515c78;
+  --papier: #fff;
+  --fond: #e9eef7;
+  --trait: #7c88a3;
+  --filet: #d5dceb;
+  --erreur: #b3261e;
+  --succes: #0a6b46;
+  /* Web, Crypto, Reverse, puis les catégories ajoutées par l'administrateur (voir teinte() dans app.js) */
+  --cat-0: #d2372c;
+  --cat-1: #2457e6;
+  --cat-2: #0a7a50;
+  --cat-3: #7a35c9;
+  --cat-4: #9a4a00;
+  --cat-5: #0b6a7c;
+  --cat-6: #b01f68;
+  --mono: "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  overflow-y: scroll;   /* la page ne saute pas quand le contenu s'allonge */
+  background: var(--fond);
+  scrollbar-color: var(--trait) var(--fond);
+  font-size: clamp(1rem, 0.25rem + min(1.1vw, 1.9vh), 2rem);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0 1.6rem 1.6rem;
+  color: var(--encre);
+  font: 1rem/1.4 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--encre);
+  caret-color: var(--encre);
+}
+
+::selection { background: var(--encre); color: #fff; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul { padding: 0; list-style: none; }
+h2 { font-size: 1.85rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+a { color: inherit; text-decoration-thickness: 0.1em; text-underline-offset: 0.2em; }
+
+/* ---------- Contrôles ---------- */
+
+input, select, textarea {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--trait);
+  border-radius: 0.6rem;
+  background: var(--papier);
+  color: var(--encre);
+  font: inherit;
+}
+select { appearance: none; padding-right: 2.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23141a2e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 0.7rem center; background-size: 1rem; background-repeat: no-repeat; }
+input::placeholder { color: var(--encre-douce); opacity: 1; }
+input[readonly] { background: var(--fond); color: var(--encre-douce); }
+textarea { resize: vertical; }
+label { font-weight: 600; }
+label input, label select, label textarea { margin-top: 0.25rem; font-weight: 400; }
+.code { font-family: var(--mono); }
+
+button, .bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.3rem 1.1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--bouton, var(--encre));
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+button:hover, .bouton:hover { background: color-mix(in srgb, var(--bouton, #46517a) 78%, #000); }
+button:active, .bouton:active { transform: translateY(1px); }
+button.discret { background: var(--fond); color: var(--encre); }
+button.discret:hover { background: var(--filet); }
+header button.discret { background: var(--papier); }
+button.lien { flex: none; min-height: 0; padding: 0; background: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 0.2em; }
+button.lien:hover { background: none; text-decoration-thickness: 0.15em; }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.message { min-height: 1.4rem; color: var(--succes); font-weight: 700; }
+.message.erreur { color: var(--erreur); }
+
+/* ---------- En-tête ---------- */
+
+header { display: flex; align-items: center; gap: 0.5rem 1.2rem; min-height: 4.4rem; padding: 0.6rem 0; }
+h1 { font-size: 1.55rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+h1 a { text-decoration: none; }
+nav { display: flex; gap: 0.3rem; font-size: 1.05rem; font-weight: 600; }
+nav a { padding: 0.4rem 0.9rem; border-radius: 2rem; text-decoration: none; }
+nav a:hover { background: var(--filet); }
+nav a[aria-current] { background: var(--encre); color: #fff; }
+
+#connexion { display: grid; grid-template-columns: auto 7.5rem auto auto; align-items: center; gap: 0.3rem 0.5rem; margin-left: auto; }
+#connexion .message { grid-column: 1 / -1; text-align: right; }
+#connexion .message:empty { display: none; }
+
+#joueur { display: flex; align-items: center; gap: 0.9rem; min-width: 0; margin-left: auto; }
+#nom-joueur { overflow: hidden; font-size: 1.25rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+#bilan { padding: 0.15rem 1.1rem; border-radius: 2rem; background: var(--papier); font-size: 1.7rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
+
+main { display: flex; flex: 1; flex-direction: column; }
+#panne { margin-bottom: 1rem; padding: 1rem 1.2rem; border-radius: 0.8rem; background: var(--papier); color: var(--erreur); font-weight: 700; }
+
+/* ---------- Tuiles ---------- */
+
+#vue-defis, #accueil { display: flex; flex: 1; flex-direction: column; }
+.entete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.6rem 1.6rem; margin-bottom: 1rem; }
+.entete p { font-size: 1.1rem; }
+#filtres { display: grid; grid-template-columns: 9rem 9rem 9rem; gap: 0.5rem; }
+
+#liste { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(11.5rem, 1fr); gap: 1rem; }
+#liste:not(:has(li:nth-child(4))) { flex: none; }   /* une seule rangée ne s'étire pas sur toute la page */
+
+.tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem 1.2rem;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--c);
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.tuile:hover { background: color-mix(in srgb, var(--c) 84%, #000); }
+.tuile > svg { position: absolute; right: -1.4rem; bottom: -1.6rem; width: 9.5rem; opacity: 0.28; transition: opacity 0.15s; }
+.tuile:hover > svg { opacity: 0.45; }
+.tuile .titre { position: relative; font-size: 1.85rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.tuile .infos { position: relative; margin-top: 0.35rem; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.tuile .points { position: relative; margin-top: auto; padding-top: 0.5rem; font-size: 3.4rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.tuile small { font-size: 1.2rem; font-weight: 700; letter-spacing: 0; }
+
+/* Capturé : la tuile rend sa couleur et garde le drapeau. */
+.tuile.capturee { background: var(--papier); color: color-mix(in srgb, var(--c) 68%, #000); }
+.tuile.capturee:hover { background: color-mix(in srgb, var(--c) 10%, #fff); }
+.tuile.capturee > svg { opacity: 0.16; }
+.tuile.capturee .points { display: flex; align-items: center; gap: 0.5rem; font-size: 1.7rem; }
+.tuile.capturee .points svg { width: 2.9rem; color: var(--c); }
+
+/* ---------- Un défi ---------- */
+
+#detail { display: flex; flex: 1; flex-direction: column; }
+#detail:focus { outline: none; }
+.defi { --bouton: var(--c); display: flex; flex: 1; flex-direction: column; overflow: hidden; border-radius: 0.8rem; background: var(--papier); }
+.bandeau { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 2rem 1.15rem; overflow: hidden; background: var(--c); color: #fff; }
+.bandeau > svg { position: absolute; top: -1.2rem; right: 13rem; width: 12rem; opacity: 0.28; }
+.bandeau > div { position: relative; min-width: 0; }
+.bandeau h2 { font-size: 3rem; line-height: 1.05; letter-spacing: -0.03em; }
+.bandeau p { margin-top: 0.2rem; font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+.bandeau .bouton { --bouton: color-mix(in srgb, var(--c) 62%, #000); position: relative; }
+.bandeau .bouton:focus-visible { outline-color: #fff; }
+
+.corps { display: grid; gap: 1rem; padding: 1rem 2rem 1.4rem; }
+.fichier:empty, .corps:has(> .fichier:only-child:empty) { display: none; }
+.fichier, .invite { font-size: 1.15rem; }
+.fichier h3 { margin-bottom: 0.3rem; }
+pre {
+  max-height: 19rem;
+  margin: 0;
+  padding: 0.7rem 1.1rem;
+  overflow: auto;
+  border-radius: 0.6rem;
+  background: var(--fond);
+  font: 1.15rem/1.35 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aide { display: flex; flex-wrap: wrap; align-items: end; align-items: last baseline; justify-content: space-between; gap: 0.6rem 1.5rem; margin-bottom: 1rem; }
+.indices { font-size: 1.2rem; }
+.indices:empty { display: none; }
+.soumission { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.7rem; }
+.soumission label, .soumission .message { grid-column: 1 / -1; }
+.soumission label { font-size: 1.15rem; font-weight: 700; }
+.soumission input { border-width: 3px; }   /* pas la couleur de la catégorie : en rouge, le champ semblerait en erreur */
+.soumission input, .soumission button { min-height: 3.3rem; font-size: 1.3rem; }
+.soumission .message { font-size: 1.15rem; }
+
+/* Le moment à voir du fond de la salle : la couleur envahit le panneau et le drapeau se déploie. */
+.capture { display: flex; align-items: center; gap: 1.6rem; padding: 1rem 2rem; }
+.capture svg { flex: none; width: 5.5rem; color: var(--c); }
+.capture strong { display: block; font-size: 2.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; }
+.capture p { font-size: 1.3rem; }
+
+.capture.vient { flex: 1 0 auto; gap: 2.5rem; min-height: 17rem; margin-top: -1px; padding-block: 0 1.5rem; background: var(--c); color: #fff; animation: envahir 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.vient svg { width: 14rem; color: #fff; }
+.vient strong { font-size: 6rem; line-height: 0.95; letter-spacing: -0.04em; }
+.vient small { font-size: 2.2rem; letter-spacing: -0.02em; }
+.vient .toile { transform-origin: 6px 0; animation: deployer 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+/* Le panneau prolonge le bandeau : son dessin y paraîtrait coupé. */
+.defi:has(.vient) .bandeau > svg { display: none; }
+@keyframes envahir { from { clip-path: circle(0 at 85% 100%); } to { clip-path: circle(150% at 85% 100%); } }
+@keyframes deployer { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Classement et administration ---------- */
+
+#vue-classement, #vue-admin { flex: 1; padding: 1.3rem 2rem 1.6rem; border-radius: 0.8rem; background: var(--papier); }
+#vue-classement h2, #vue-admin h2 { margin-bottom: 0.8rem; font-size: 2.4rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 1.25rem; }
+th, td { padding: 0.45rem 1rem; text-align: left; }
+td { overflow-wrap: anywhere; }
+th { font-size: 1rem; }
+td { border-bottom: 1px solid var(--filet); }
+.nombre { text-align: right; white-space: nowrap; overflow-wrap: normal; }
+td.nombre { font-size: 1.5rem; font-weight: 800; }
+.moi td { background: var(--fond); font-weight: 700; }
+tbody tr:first-child { background: var(--encre); clip-path: inset(0 round 0.8rem); }
+tbody tr:first-child td { border: 0; background: none; color: #fff; font-size: 1.85rem; font-weight: 800; }
+tbody tr:first-child td.nombre { font-size: 2.6rem; line-height: 1.1; }
+.suite { display: inline-flex; gap: 0.25rem; margin-right: 0.8rem; }
+.suite i { width: 1rem; height: 1rem; border: 2px solid currentColor; border-radius: 0.2rem; }
+.suite i.plein { background: currentColor; }
+
+#acces { display: grid; gap: 1rem; max-width: 26rem; }
+#edition { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0.9rem 1.25rem; max-width: 56rem; }
+#edition .large, #edition .message { grid-column: 1 / -1; }
+#acces button, #edition button { justify-self: start; }
+#edition [name=flag]:not(:focus) { -webkit-text-security: disc; }   /* la page peut être projetée */
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 70rem) {
+  header { flex-wrap: wrap; }
+  #connexion, #joueur { width: 100%; margin-left: 0; }
+  #connexion { grid-template-columns: auto 1fr auto auto; }
+  #connexion .message { text-align: left; }
+  #nom-joueur { flex: 1; }
+}
+
+@media (max-width: 56rem) {
+  #liste { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 40rem) {
+  body { padding: 0 1rem 1rem; }
+  header { gap: 0.5rem; }
+  h1 { width: 100%; }
+  nav { justify-content: space-between; width: 100%; font-size: 1rem; }
+  nav a { padding-inline: 0.7rem; }
+  #connexion { grid-template-columns: 1fr 1fr; }
+  #connexion label, #connexion input { grid-column: 1 / -1; }
+  #bilan { padding-inline: 0.8rem; font-size: 1.3rem; }
+  #filtres { grid-template-columns: 1fr 1fr; width: 100%; }
+  #filtres input { grid-column: 1 / -1; }
+  #liste { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 0.7rem; }
+  .tuile { min-height: 9.5rem; }
+  .tuile .titre { font-size: 1.6rem; }
+  .tuile .points { font-size: 2.6rem; }
+  .bandeau { flex-direction: column-reverse; align-items: start; gap: 0.7rem; padding: 1rem; }
+  .bandeau > svg { top: 0; right: -2rem; width: 9rem; opacity: 0.2; }
+  .bandeau h2 { font-size: 2rem; }
+  .corps { padding: 1rem; }
+  .soumission { grid-template-columns: 1fr; gap: 0.5rem; }
+  .capture { gap: 1rem; padding: 1rem; }
+  .capture svg { width: 4rem; }
+  .capture.vient { flex-direction: column; align-items: start; justify-content: center; }
+  .vient svg { width: 8rem; }
+  #vue-classement, #vue-admin { padding: 1rem; }
+  #vue-classement h2, #vue-admin h2 { font-size: 1.85rem; }
+  #edition { grid-template-columns: 1fr; }
+  th, td { padding-inline: 0.5rem; }
+  table, td.nombre { font-size: 1.05rem; }
+  tbody tr:first-child td { font-size: 1.2rem; }
+  tbody tr:first-child td.nombre { font-size: 1.6rem; }
+  .suite { display: none; }
+}

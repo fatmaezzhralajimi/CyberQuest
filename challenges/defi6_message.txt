@@ -1,0 +1,10 @@
+Message RSA intercepté (clé publique) :
+
+n = 47053
+e = 17
+
+Chaque caractère ASCII m a été chiffré séparément : c = m^e mod n
+
+c = 28995 6197 24914 26644 16122 18329 4156 15990 15990 1528 29393 16122 4156 1528 18329 42117 11266 35502 15990 35502 16122 9582
+
+Le format du flag est CTF{...}

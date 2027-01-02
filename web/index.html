@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>CyberQuest</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232457e6'/%3E%3Cpath d='M7 20V5' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M8 5h11l-3 4 3 4H8z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1><a href="#defis">CyberQuest</a></h1>
+    <nav aria-label="Navigation principale">
+      <a href="#defis">Défis</a>
+      <a href="#classement">Classement</a>
+      <a href="#admin">Administration</a>
+    </nav>
+
+    <form id="connexion" hidden>
+      <label for="pseudo">Pseudo</label>
+      <input id="pseudo" maxlength="39" autocomplete="off" required>
+      <button value="connexion">Se connecter</button>
+      <button value="inscription" class="discret">S'inscrire</button>
+      <p class="message" role="alert"></p>
+    </form>
+
+    <div id="joueur" hidden>
+      <span id="nom-joueur"></span>
+      <span id="bilan"><span id="score"></span> <span id="unite"></span></span>
+      <button id="deconnexion" class="lien">Se déconnecter</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="panne" role="alert" hidden></p>
+
+    <div id="vue-defis" hidden>
+      <section id="accueil" aria-labelledby="titre-accueil">
+        <div class="entete">
+          <div>
+            <h2 id="titre-accueil"></h2>
+            <p id="consigne"></p>
+          </div>
+          <form id="filtres" role="search" aria-label="Filtrer les défis">
+            <input name="texte" type="search" placeholder="Chercher" aria-label="Rechercher par titre ou numéro">
+            <select name="categorie" aria-label="Catégorie"><option value="">Catégories</option></select>
+            <select name="difficulte" aria-label="Difficulté">
+              <option value="">Difficultés</option>
+              <option value="1">Facile</option>
+              <option value="2">Moyen</option>
+              <option value="3">Difficile</option>
+            </select>
+          </form>
+        </div>
+
+        <ul id="liste"></ul>
+        <p id="liste-vide" hidden>Aucun défi ne correspond à ces filtres.</p>
+      </section>
+
+      <article id="detail" tabindex="-1"></article>
+    </div>
+
+    <section id="vue-classement" hidden>
+      <h2>Classement</h2>
+      <table>
+        <thead><tr><th>Rang</th><th>Pseudo</th><th>Défis résolus</th><th class="nombre">Score</th></tr></thead>
+        <tbody id="rangs"></tbody>
+      </table>
+      <p id="classement-vide" hidden>Aucun joueur pour l'instant. Inscrivez-vous en haut de la page pour ouvrir le classement.</p>
+    </section>
+
+    <section id="vue-admin" hidden>
+      <h2>Administration des défis</h2>
+      <form id="acces">
+        <p id="aide-acces"></p>
+        <label>Mot de passe <input name="mdp" type="password" maxlength="127" autocomplete="off" required></label>
+        <label id="champ-confirmation">Confirmer le mot de passe <input name="confirmation" type="password" maxlength="127" autocomplete="off"></label>
+        <button></button>
+        <p class="message" role="alert"></p>
+      </form>
+
+      <form id="edition" hidden>
+        <label class="large">Défi à modifier <select name="choix"></select></label>
+        <label>Numéro (ID) <input name="id" type="number" min="1" required></label>
+        <label>Titre <input name="titre" maxlength="59" required></label>
+        <label>Catégorie <input name="categorie" maxlength="29" list="categories" required></label>
+        <datalist id="categories"></datalist>
+        <label>Difficulté
+          <select name="difficulte">
+            <option value="1">Facile</option>
+            <option value="2">Moyen</option>
+            <option value="3">Difficile</option>
+          </select>
+        </label>
+        <label>Points <input name="points" type="number" min="0" max="1000" required></label>
+        <label>Flag (masqué hors saisie) <input name="flag" class="code" maxlength="49" spellcheck="false" autocomplete="off" required></label>
+        <label class="large">Fichier joint <input name="fichier" class="code" maxlength="119" placeholder="challenges/mon_fichier.txt (vide si aucun)" spellcheck="false"></label>
+        <label class="large">Indices, un par ligne <textarea name="indices" rows="4"></textarea></label>
+        <button>Enregistrer le défi</button>
+        <p class="message" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Empreinte du mot de passe administrateur, propre à chaque machine
+admin.dat
+test_cyberquest*
+
+# Verrou partagé entre le terminal et le web (Linux, macOS)
+cyberquest.lock
